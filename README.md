@@ -1,26 +1,26 @@
-﻿# SCM — Sistema de Controle para Microempreendedores Individuais
+# SCM â€” Sistema de Controle para Microempreendedores Individuais
 
-O SCM é um projeto integrador voltado ao apoio da rotina administrativa e financeira de MEIs. A proposta é reunir em uma aplicação o cadastro de clientes, serviços e fornecedores, o acompanhamento de lançamentos e obrigações do DAS e uma visão resumida da operação. Isso reduz a dispersão de informações e facilita o acompanhamento de recebimentos, documentos fiscais e vencimentos.
+O SCM Ã© um projeto integrador voltado ao apoio da rotina administrativa e financeira de MEIs. A proposta Ã© reunir em uma aplicaÃ§Ã£o o cadastro de clientes, serviÃ§os e fornecedores, o acompanhamento de lanÃ§amentos e obrigaÃ§Ãµes do DAS e uma visÃ£o resumida da operaÃ§Ã£o. Isso reduz a dispersÃ£o de informaÃ§Ãµes e facilita o acompanhamento de recebimentos, documentos fiscais e vencimentos.
 
-O repositório é dividido em `api/scm` (API REST em Java/Spring Boot) e `front/scm` (aplicação web Angular). A API aplica as regras de negócio e persiste os dados em PostgreSQL; o front oferece as telas e consome os endpoints via HTTP.
+O repositÃ³rio Ã© dividido em `api/scm` (API REST em Java/Spring Boot) e `front/scm` (aplicaÃ§Ã£o web Angular). A API aplica as regras de negÃ³cio e persiste os dados em PostgreSQL; o front oferece as telas e consome os endpoints via HTTP.
 
-## Módulos
+## MÃ³dulos
 
-- Autenticação, cadastro de usuário e recuperação de senha.
-- Clientes, com filtros, ativação/desativação e histórico de alterações.
-- Serviços e fornecedores.
-- Lançamentos financeiros vinculados a cliente, com status de recebimento e indicador de nota fiscal.
-- Obrigações DAS vinculadas a cliente, com competência, vencimento, pagamento e consultas de próxima obrigação e séries mensais.
-- Início/dashboard com indicadores consolidados.
+- AutenticaÃ§Ã£o, cadastro de usuÃ¡rio e recuperaÃ§Ã£o de senha.
+- Clientes, com filtros, ativaÃ§Ã£o/desativaÃ§Ã£o e histÃ³rico de alteraÃ§Ãµes.
+- ServiÃ§os e fornecedores.
+- LanÃ§amentos financeiros vinculados a cliente, com status de recebimento e indicador de nota fiscal.
+- ObrigaÃ§Ãµes DAS vinculadas a cliente, com competÃªncia, vencimento, pagamento e consultas de prÃ³xima obrigaÃ§Ã£o e sÃ©ries mensais.
+- InÃ­cio/dashboard com indicadores consolidados.
 
-## Fluxo da aplicação
+## Fluxo da aplicaÃ§Ã£o
 
 ```mermaid
 flowchart LR
-    U[Pessoa usuária] -->|navega e preenche formulários| F[Front Angular]
+    U[Pessoa usuÃ¡ria] -->|navega e preenche formulÃ¡rios| F[Front Angular]
     F -->|HTTP /api| A[API Spring Boot]
-    A -->|valida e aplica regras| S[Serviços de domínio]
-    S --> R[Repositórios JPA]
+    A -->|valida e aplica regras| S[ServiÃ§os de domÃ­nio]
+    S --> R[RepositÃ³rios JPA]
     R --> D[(PostgreSQL)]
     A -->|JWT nas rotas protegidas| F
     M[Flyway migrations] --> D
@@ -28,27 +28,27 @@ flowchart LR
 
 ## Executar com Docker
 
-Requer Docker com Docker Compose. Na raiz do repositório:
+Requer Docker com Docker Compose. Na raiz do repositÃ³rio:
 
 ```bash
 docker compose up --build
 ```
 
-Acesse o front em `http://localhost:4200`, a API em `http://localhost:8081` e o Swagger em `http://localhost:8081/swagger-ui/index.html`. O PostgreSQL fica disponível na porta `5432`. O Compose cria o schema pelas migrações Flyway e carrega dados demonstrativos idempotentes. O primeiro build pode demorar por baixar imagens e dependências.
+Acesse o front em `http://localhost:4200`, a API em `http://localhost:8081` e o Swagger em `http://localhost:8081/swagger-ui/index.html`. O PostgreSQL fica disponÃ­vel na porta `5432`. O Compose cria o schema pelas migraÃ§Ãµes Flyway e carrega dados demonstrativos idempotentes. O primeiro build pode demorar por baixar imagens e dependÃªncias.
 
-Para encerrar mantendo os dados do banco, use `docker compose down`. Para apagar também o volume e recriar o banco do zero, use `docker compose down -v`.
+Para encerrar mantendo os dados do banco, use `docker compose down`. Para apagar tambÃ©m o volume e recriar o banco do zero, use `docker compose down -v`.
 
-## Execução local sem Docker
+## ExecuÃ§Ã£o local sem Docker
 
-- API: entre em `api/scm`, configure PostgreSQL e as variáveis documentadas em [api/scm/README.md](api/scm/README.md), então execute `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
+- API: entre em `api/scm`, configure PostgreSQL e as variÃ¡veis documentadas em [api/scm/README.md](api/scm/README.md), entÃ£o execute `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
 - Front: entre em `front/scm`, use Node.js 24, execute `npm ci` e `npm start`. O proxy de desenvolvimento encaminha chamadas para `localhost:8081`.
 
-## Documentação por componente
+## DocumentaÃ§Ã£o por componente
 
-- [API: arquitetura, regras, endpoints e configuração](api/scm/README.md)
-- [Front: telas, organização, integração e execução](front/scm/README.md)
-- [Plano de importação de NFS-e XML](api/scm/PLANO_IMPORTACAO_NFSE_XML.txt)
+- [API: arquitetura, regras, endpoints e configuraÃ§Ã£o](api/scm/README.md)
+- [Front: telas, organizaÃ§Ã£o, integraÃ§Ã£o e execuÃ§Ã£o](front/scm/README.md)
+- [Plano de importaÃ§Ã£o de NFS-e XML](api/scm/PLANO_IMPORTACAO_NFSE_XML.txt)
 
-## Observações
+## ObservaÃ§Ãµes
 
-Os dados do seed são fictícios e servem para desenvolvimento/demonstração. O Compose usa credenciais e segredo JWT de desenvolvimento; substitua-os antes de qualquer implantação compartilhada ou produção. A recuperação de senha requer configuração de um servidor SMTP para envio real de e-mail.
+Os dados do seed sÃ£o fictÃ­cios e servem para desenvolvimento/demonstraÃ§Ã£o. O Compose usa credenciais e segredo JWT de desenvolvimento; substitua-os antes de qualquer implantaÃ§Ã£o compartilhada ou produÃ§Ã£o. A recuperaÃ§Ã£o de senha requer configuraÃ§Ã£o de um servidor SMTP para envio real de e-mail.
