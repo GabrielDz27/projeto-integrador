@@ -17,11 +17,17 @@ Na tela **Visão geral**, selecione o cliente/MEI. Consulte valores recebidos e 
 
 ![Tela inicial](front/scm/docs/manual/02-inicio.png)
 
+![Visão geral: faturamento acumulado e obrigações DAS](front/scm/docs/manual/02-inicio1.png)
+
+![Visão geral: guias DAS, próxima obrigação e limite anual](front/scm/docs/manual/02-inicio2.png)
+
 ## 3. Clientes
 
 Em **Clientes**, clique em **Novo cliente** e preencha o nome e os dados disponíveis. Use busca e filtros para localizar por nome, e-mail, CPF, situação, cidade ou UF. Nas ações da linha, edite, consulte o histórico ou ative/desative o cadastro. **Exportar CSV** baixa os resultados escolhidos.
 
 ![Lista de clientes](front/scm/docs/manual/03-clientes.png)
+
+![Histórico detalhado do cliente selecionado](front/scm/docs/manual/03-clientes1.png)
 
 ## 4. Serviços
 
@@ -47,12 +53,10 @@ Em **Obrigações fiscais**, selecione o cliente/MEI para consultar o calendári
 
 ![Calendário de obrigações](front/scm/docs/manual/07-obrigacoes.png)
 
+![Lista de guias DAS cadastradas](front/scm/docs/manual/08-obrigacoes.png)
+
 ## 8. Conta e usuários
 
 No menu do perfil, abra **Minha conta** para atualizar seus dados ou escolha **Sair** para encerrar a sessão. A recuperação de senha fica em **Esqueci minha senha** na tela de login. O cadastro de acesso começa pelo link **Criar uma conta**.
 
 A gestão de usuários fica disponível em `http://localhost:4200/usuarios` (essa rota ainda não aparece no menu lateral), para listar, cadastrar, editar e desativar contas.
-
-## Sobre as capturas
-
-As imagens mostram telas reais do sistema sem uma sessão autenticada. Por isso, as listas aparecem vazias e algumas telas mostram avisos de carregamento. Depois de entrar e carregar o seed demonstrativo, os registros de exemplo ficam disponíveis. Os dados do seed são fictícios.

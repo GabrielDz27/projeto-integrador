@@ -15,6 +15,7 @@ import { MeiSelectorComponent } from '../../../../shared/components/mei-selector
 
 interface Lancamento { id: string; descricao: string; idCliente: string; valor: number; dataCompetencia: string; statusRecebimento: 'PAGO' | 'PENDENTE'; notaFiscalEmitida: boolean; }
 interface ClienteOption { id: string; nome: string; cpf?: string; email?: string; ativo?: boolean; }
+interface ServicoOption { id: string; nome: string; precoBase: number; ativo: boolean; }
 
 @Component({
   selector: 'app-lancamento-lista',
@@ -35,6 +36,7 @@ interface ClienteOption { id: string; nome: string; cpf?: string; email?: string
       <form class="entry-form" [formGroup]="form" (ngSubmit)="salvar()">
         @if (errosServidor.length) { <div class="server-errors" role="alert"><strong>Revise os dados informados:</strong>@for (erro of errosServidor; track erro) { <p>{{ erro }}</p> }</div> }
         <label>Descrição do serviço *<input formControlName="descricao" placeholder="Ex.: manutenção mensal" [class.input-invalid]="form.controls.descricao.touched && form.controls.descricao.invalid"></label>
+        <label>Serviço do catálogo (opcional)<select [value]="servicoSelecionado()" (change)="selecionarServico($any($event.target).value)"><option value="">Descrição manual</option>@for (servico of servicos(); track servico.id) { <option [value]="servico.id">{{ servico.nome }} — {{ servico.precoBase | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</option> }</select></label>
         <label>Cliente *<select formControlName="idCliente" [class.input-invalid]="form.controls.idCliente.touched && form.controls.idCliente.invalid"><option value="">Selecione um cliente</option>@for (cliente of clientes(); track cliente.id) { <option [value]="cliente.id">{{ cliente.nome }}</option> }</select></label>
         <div class="form-row"><label>Valor (R$) *<input formControlName="valor" type="number" min="0.01" step="0.01" inputmode="decimal" [class.input-invalid]="form.controls.valor.touched && form.controls.valor.invalid"></label><label>Competência *<input formControlName="dataCompetencia" type="date" [class.input-invalid]="form.controls.dataCompetencia.touched && form.controls.dataCompetencia.invalid"></label></div>
         <label>Recebimento<select formControlName="statusRecebimento" [class.input-invalid]="form.controls.statusRecebimento.touched && form.controls.statusRecebimento.invalid"><option value="PENDENTE">Pendente</option><option value="PAGO">Recebido</option></select></label>
@@ -53,6 +55,9 @@ export class LancamentoListaComponent implements OnInit {
   private readonly clienteUrl = `${environment.apiUrl}/api/v1/clientes`;
   readonly lancamentos = signal<Lancamento[]>([]);
   readonly clientes = signal<ClienteOption[]>([]);
+  readonly servicos = signal<ServicoOption[]>([]);
+  readonly servicoSelecionado = signal('');
+  private readonly servicoUrl = environment.apiUrl + '/api/v1/servicos';
   readonly clienteSelecionado = signal('');
   readonly carregando = signal(false);
   readonly modalOpen = signal(false);
@@ -81,6 +86,7 @@ export class LancamentoListaComponent implements OnInit {
   ngOnInit(): void {
     const clienteDaRota = this.route.snapshot.queryParamMap.get('clienteId');
     if (clienteDaRota) { this.clienteSelecionado.set(clienteDaRota); this.carregar(); }
+    this.http.get<{ content: ServicoOption[] }>(this.servicoUrl, { params: { page: 0, size: 100, sort: 'nome,asc', ativo: true } }).subscribe({ next: response => this.servicos.set((response.content ?? []).filter(servico => servico.ativo)), error: () => this.notifications.error('Não foi possível carregar o catálogo de serviços.') });
     this.http.get<{ content: ClienteOption[] }>(this.clienteUrl, { params: { page: 0, size: 100, sort: 'nome,asc' } }).subscribe({
       next: response => this.clientes.set((response.content ?? []).filter(cliente => cliente.ativo !== false)),
       error: () => this.notifications.error('Não foi possível carregar os clientes.'),
@@ -103,6 +109,7 @@ export class LancamentoListaComponent implements OnInit {
   private aplicarFiltros(): void { this.pagina.set(0); this.carregar(); }
   mudarPagina(pagina: number): void { this.pagina.set(pagina); this.carregar(); }
   novo(): void {
+    this.servicoSelecionado.set('');
     if (!this.clienteSelecionado()) return;
     this.editingId = null;
     this.editando.set(false);
@@ -110,12 +117,18 @@ export class LancamentoListaComponent implements OnInit {
     this.modalOpen.set(true);
   }
   editar(item: Lancamento): void {
+    this.servicoSelecionado.set('');
     this.editingId = item.id;
     this.editando.set(true);
     this.form.reset({ descricao: item.descricao, idCliente: item.idCliente, valor: item.valor, dataCompetencia: item.dataCompetencia, statusRecebimento: item.statusRecebimento, notaFiscalEmitida: item.notaFiscalEmitida });
     this.modalOpen.set(true);
   }
   fechar(): void { this.modalOpen.set(false); }
+  selecionarServico(id: string): void {
+    this.servicoSelecionado.set(id);
+    const servico = this.servicos().find(item => item.id === id);
+    if (servico) this.form.patchValue({ descricao: servico.nome, valor: servico.precoBase });
+  }
   salvar(): void {
     if (this.form.invalid || this.salvando()) { this.form.markAllAsTouched(); return; }
     this.salvando.set(true);
